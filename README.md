@@ -77,6 +77,9 @@ Twelve deliberately distinct premium caption systems based on general reference 
 ### v1.7 — English reference collection
 76 reference templates with observed public names, font sizes, color, row layout, offsets, motion categories, and effects, reconstructed from public previews based on the user's stated permission. No private preset data or leaked assets were obtained. Original commercial font files have not been used; cards and editor identify substitutions. 52 original Studio templates remain available. Exact proprietary animation timings and unavailable commercial typefaces require the owner's licensed source, so this is a measured visual reconstruction, not a source-identical import.
 
+## Deploy on Hostinger (v2.3.1)
+The static website is now also committed at the repository root, including index.html, assets, guide folders and .htaccess. For the dedicated Hostinger website, choose custom HTML/Git deployment from main to the document root. No Node or Python backend is required. Temporary builds use noindex until the confirmed custom domain is configured. See HOSTINGER-DEPLOY.md.
+
 ## Deploy on Vercel (v2.3)
 The website is a browser-local caption editor, with no hosted Python service or paid caption API required. Technical engine implementation is intentionally not displayed in the UI; the open-source speech engine and resource requests remain inspectable in browser developer tools. The included local Python package is optional and remains separate from Vercel hosting.
 

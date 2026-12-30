@@ -1,11 +1,12 @@
 {
   "name": "zyvone-caption-studio",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "scripts": {
     "build": "node scripts/build-vercel.mjs",
-    "test": "node tests/test_progress_estimate.js && node tests/test_browser_asr.js && node tests/test_reference_catalog.js && node tests/test_vercel_build.js && node tests/test_input_guard.js && node tests/test_export_progress.js",
+    "test": "node tests/test_progress_estimate.js && node tests/test_browser_asr.js && node tests/test_reference_catalog.js && node tests/test_vercel_build.js && node tests/test_input_guard.js && node tests/test_export_progress.js && node tests/test_hostinger_root.js",
     "generate:guides": "node scripts/seo-pages.mjs dist",
-    "dev": "node scripts/preview-vercel.mjs"
+    "dev": "node scripts/preview-vercel.mjs",
+    "build:hostinger": "node scripts/build-hostinger.mjs"
   }
 }
