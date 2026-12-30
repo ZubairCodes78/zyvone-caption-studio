@@ -16,6 +16,11 @@ Open the hosted editor, play the 8-second silent illustrative sample, switch its
 - Animate tab: Still, Silk rise, Soft focus, Elastic pop, Side sweep, Mask reveal, Focus pull, Vertical unfold, Punch in. Adjust duration, intensity and optional exit fade. Select a motion to replay the current cue. Motion is rendered on the preview canvas and video export, not only UI decoration.
 - Browser-only mode supports automatic speech-to-text, caption creation/import, Romanization and animation. No paid API is required.
 
+## Frosted editorial UI (v2.4)
+- Light glassmorphism across the navigation, live demo, template library, editor, export and 16 information pages; stronger typography and local inline social icons.
+- Responsive CSS, click/hover feedback, passive scroll-progress indicator, progressive one-time viewport entrances and reduced-motion support. No extra motion runtime dependencies.
+- Caption renderer, ASR, templates, placement, video format and export logic remain unchanged.
+
 ## Founder branding and discoverability
 - Name: Muhammad Zubair. Founder page and social profiles: LinkedIn, Instagram, YouTube, X and GitHub. The verified creator profile URLs are maintained in scripts/creator.mjs.
 - 16 independent pages with targeted language, platform, subtitle, editing and founder content. The Guide hub and related links connect the pages. A canonical production build includes publisher, author, software, profile and breadcrumb structured data.

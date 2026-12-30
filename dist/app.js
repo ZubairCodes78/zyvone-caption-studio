@@ -663,10 +663,10 @@ $('saveProject').onclick=()=>download(JSON.stringify({version:1,style:conf,cues}
 $('loadProject').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(recording||transcribing){e.target.value='';return notice('Wait for the current operation.')}try{ZyvoneInputGuard.checkFile(file,'project');const allowed={style:STYLES.map(s=>s.id),font:[...$('font').options].map(o=>o.value),motion:MOTIONS.map(m=>m.id),language:['en','hinglish','hi','ur'],align:['center','left','right'],letterCase:['original','upper','lower']};const x=ZyvoneInputGuard.project(JSON.parse(await file.text()),defaults(),allowed);samplePristine=false;conf=x.style;cues=x.cues.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));propertyUI();styleCards();listCues();notice('Project restored. Keep the original video loaded; upload it before restoring another project.') }catch(err){notice('Could not restore project: '+err.message)}finally{e.target.value=''}};
 let asrController=null;
 async function detect(){
- $('mode').textContent='ZYVONE AI · v2.3';
+ $('mode').textContent='ZYVONE AI · v2.4';
  // Prefer the existing loopback Faster Whisper engine when actually available.
  if(!['127.0.0.1','localhost'].includes(location.hostname))return;
- try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.3';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
+ try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.4';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
 }
 const ASR_JOKES=[
  'Your filler words have nowhere to hide.',
@@ -908,9 +908,3 @@ function animateGallery(now){
  const heroRect=$('heroSignature').getBoundingClientRect();if(heroPlaying&&heroRect.bottom>0&&heroRect.top<innerHeight){if(heroTick===null)heroTick=now;if(now-heroLast>66){heroClock=(heroClock+Math.min(.2,(now-heroTick)/1000))%8;heroTick=now;heroLast=now;paintHero(heroClock,true)}}else heroTick=null;
 }
 poster.onload=()=>{drawThumbs();paintGalleryStill()};Promise.all([document.fonts.ready,...FONT_FAMILIES.map(f=>document.fonts.load(font(80,f,700)).catch(()=>[])),...Array.from(new Set(REFERENCE_STYLES.flatMap(p=>p.rows.flatMap(r=>[font(80,r.font,r.weight,!!r.italic),...(r.activeFont?[font(80,r.activeFont,r.weight,!!r.activeItalic)]:[])])))).map(f=>document.fonts.load(f).catch(()=>[])),...[[400,'Great Vibes'],[400,'Anton'],[600,'Poppins'],[700,'Playfair Display',true],[400,'Alex Brush']].map(([w,f,i])=>document.fonts.load(font(80,f,w,i)).catch(()=>[]))]).then(()=>{typographyReady=true;lastFrame='';styleCards();drawThumbs();paintGalleryStill();$('galleryCount').textContent=galleryCards.length<galleryTotal?galleryCards.length+' of '+galleryTotal+' templates':galleryCards.length+' '+(galleryCards.length===1?'template':'templates')});for(const f of [...new Set(REFERENCE_STYLES.flatMap(p=>p.rows.map(r=>r.font)))]){if(![...$('font').options].some(o=>o.value===f)){const o=document.createElement('option');o.value=f;o.textContent=f;$('font').append(o)}}motionCards();propertyUI();sample();styleCards();renderGallery();paintGalleryStill();detect();setView();draw();requestAnimationFrame(animateGallery);
-
-// A restrained entrance system for the public-facing landing page.
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- const reveal=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('is-visible');reveal.unobserve(entry.target)}}},{threshold:.12});
- document.querySelectorAll('.workflow-heading,.workflow-step,.gallery-heading,.gallery-toolbar,.launch-bottom').forEach((el,i)=>{el.classList.add('scroll-reveal');el.style.setProperty('--reveal-delay',((i%3)*55)+'ms');reveal.observe(el)});
-}
