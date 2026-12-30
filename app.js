@@ -663,10 +663,10 @@ $('saveProject').onclick=()=>download(JSON.stringify({version:1,style:conf,cues}
 $('loadProject').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(recording||transcribing){e.target.value='';return notice('Wait for the current operation.')}try{ZyvoneInputGuard.checkFile(file,'project');const allowed={style:STYLES.map(s=>s.id),font:[...$('font').options].map(o=>o.value),motion:MOTIONS.map(m=>m.id),language:['en','hinglish','hi','ur'],align:['center','left','right'],letterCase:['original','upper','lower']};const x=ZyvoneInputGuard.project(JSON.parse(await file.text()),defaults(),allowed);samplePristine=false;conf=x.style;cues=x.cues.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));propertyUI();styleCards();listCues();notice('Project restored. Keep the original video loaded; upload it before restoring another project.') }catch(err){notice('Could not restore project: '+err.message)}finally{e.target.value=''}};
 let asrController=null;
 async function detect(){
- $('mode').textContent='ZYVONE AI · v2.4';
+ $('mode').textContent='ZYVONE AI · v2.5';
  // Prefer the existing loopback Faster Whisper engine when actually available.
  if(!['127.0.0.1','localhost'].includes(location.hostname))return;
- try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.4';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
+ try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.5';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
 }
 const ASR_JOKES=[
  'Your filler words have nowhere to hide.',

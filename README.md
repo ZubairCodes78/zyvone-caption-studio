@@ -1,4 +1,4 @@
-# ZYVONE Caption Studio — v2.3 — Final creator release
+# ZYVONE Caption Studio — v2.5 — Glacial Cobalt
 Designed & developed by Muhammad Zubair.
 A standalone, browser-local caption editor for creators. The full content / avatar Studio is unchanged.
 
@@ -15,6 +15,11 @@ Open the hosted editor, play the 8-second silent illustrative sample, switch its
 - Choose Hinglish in the Captions tab and try the sample or paste Roman-script narration, import SRT, or convert native Hindi/Urdu captions to Roman text. Existing Latin English words stay unchanged. Local recognition uses multilingual Faster Whisper with a best-effort Roman conversion; especially for unvocalized Urdu and unknown Hindi words, review spelling and English loanwords.
 - Animate tab: Still, Silk rise, Soft focus, Elastic pop, Side sweep, Mask reveal, Focus pull, Vertical unfold, Punch in. Adjust duration, intensity and optional exit fade. Select a motion to replay the current cue. Motion is rendered on the preview canvas and video export, not only UI decoration.
 - Browser-only mode supports automatic speech-to-text, caption creation/import, Romanization and animation. No paid API is required.
+
+## Glacial Cobalt (v2.5)
+- Cool ice-white, midnight ink and cobalt-blue glass surfaces across the landing page, guides and editor.
+- Centered editorial headline with wide interactive caption preview, a three-style selector and responsive mobile layout.
+- Existing caption renderer and its preset colors, video processing, export and SEO deployment behavior are preserved.
 
 ## Frosted editorial UI (v2.4)
 - Light glassmorphism across the navigation, live demo, template library, editor, export and 16 information pages; stronger typography and local inline social icons.
