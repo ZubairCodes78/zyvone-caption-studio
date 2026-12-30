@@ -663,10 +663,10 @@ $('saveProject').onclick=()=>download(JSON.stringify({version:1,style:conf,cues}
 $('loadProject').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(recording||transcribing){e.target.value='';return notice('Wait for the current operation.')}try{ZyvoneInputGuard.checkFile(file,'project');const allowed={style:STYLES.map(s=>s.id),font:[...$('font').options].map(o=>o.value),motion:MOTIONS.map(m=>m.id),language:['en','hinglish','hi','ur'],align:['center','left','right'],letterCase:['original','upper','lower']};const x=ZyvoneInputGuard.project(JSON.parse(await file.text()),defaults(),allowed);samplePristine=false;conf=x.style;cues=x.cues.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));propertyUI();styleCards();listCues();notice('Project restored. Keep the original video loaded; upload it before restoring another project.') }catch(err){notice('Could not restore project: '+err.message)}finally{e.target.value=''}};
 let asrController=null;
 async function detect(){
- $('mode').textContent='ZYVONE AI · v2.5';
+ $('mode').textContent='ZYVONE AI · v2.6';
  // Prefer the existing loopback Faster Whisper engine when actually available.
  if(!['127.0.0.1','localhost'].includes(location.hostname))return;
- try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.5';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
+ try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.6';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
 }
 const ASR_JOKES=[
  'Your filler words have nowhere to hide.',
@@ -897,7 +897,7 @@ function setView(){
  const wasEditing=!$('editorView').hidden;$('editorView').hidden=!editing;$('editorActions').hidden=!editing;$('landing').hidden=editing;$('openEditor').hidden=editing;document.body.classList.toggle('editing',editing);
  document.querySelectorAll('.site-nav a').forEach(a=>{if(!editing&&a.hash===(location.hash||'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});heroTick=null;
  if(editing){galleryVideo.pause();if(hoverCard)stopGalleryPreview(hoverCard);pinnedCard=null;lastFrame='';if(!wasEditing||!viewInitialized){if(matchMedia('(max-width: 680px)').matches)editorTab('preview');window.scrollTo({top:0,behavior:'instant'});}}
- else{video.pause();if(!reducedMotion.matches)galleryVideo.play().catch(()=>{});if(['#templates','#workflow','#features','#faq','#privacy'].includes(location.hash))requestAnimationFrame(()=>$(location.hash.slice(1)).scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'}));else if(wasEditing||location.hash==='#home')window.scrollTo({top:0,behavior:'instant'});}
+ else{video.pause();if(!reducedMotion.matches)galleryVideo.play().catch(()=>{});if(location.hash==='#templates')requestAnimationFrame(()=>$('templates').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'}));else if(['#workflow','#features','#faq','#privacy'].includes(location.hash))location.replace({'#workflow':'/how-it-works/','#features':'/features/','#faq':'/help/','#privacy':'/privacy/'}[location.hash]);else if(wasEditing||location.hash==='#home')window.scrollTo({top:0,behavior:'instant'});}
  viewInitialized=true;
 }
 window.addEventListener('hashchange',setView);

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
 const run=(env)=>execFileSync(process.execPath,['scripts/build-vercel.mjs'],{env:{...process.env,SITE_URL:'',VERCEL_ENV:'',...env},stdio:'pipe'});
 const read=name=>fs.readFileSync('vercel-output/'+name,'utf8');
-const routes=['','english-captions/','hinglish-captions/','reels-shorts-captions/','animated-caption-templates/','help/','privacy/','instagram-reels-caption-generator/','youtube-shorts-caption-generator/','hindi-roman-caption-generator/','urdu-roman-caption-generator/','srt-subtitle-editor/','caption-readability-guide/','video-captions-no-watermark/','caption-guides/','about/'];
+const routes=['','english-captions/','hinglish-captions/','reels-shorts-captions/','animated-caption-templates/','help/','privacy/','instagram-reels-caption-generator/','youtube-shorts-caption-generator/','hindi-roman-caption-generator/','urdu-roman-caption-generator/','srt-subtitle-editor/','caption-readability-guide/','video-captions-no-watermark/','caption-guides/','about/','how-it-works/','features/'];
 const conf=JSON.parse(fs.readFileSync('vercel.json','utf8')),headers=Object.fromEntries(conf.headers[0].headers.map(x=>[x.key,x.value]));
 try{
  run({VERCEL_ENV:'production',SITE_URL:'https://captions.example.com'});
@@ -20,7 +20,7 @@ try{
  assert(read('robots.txt').includes('Allow: /'));assert(read('robots.txt').includes('Sitemap: https://captions.example.com/sitemap.xml'));
  assert(read('404.html').includes('noindex,nofollow'));
  assert.equal((read('sitemap.xml').match(/<loc>/g)||[]).length,routes.length);
- assert(read('index.html').includes('href="/hinglish-captions/"'));assert(read('index.html').includes('https://www.instagram.com/zubair_zyvone1/'));assert(read('about/index.html').includes('https://x.com/ZubairAttari37'));assert(read('caption-guides/index.html').includes('href="/srt-subtitle-editor/"'));
+ assert(read('index.html').includes('href="/hinglish-captions/"'));assert(read('index.html').includes('https://www.instagram.com/zubair_zyvone1/'));assert(read('about/index.html').includes('https://x.com/ZubairAttari37'));assert(read('caption-guides/index.html').includes('href="/srt-subtitle-editor/"'));assert(read('index.html').includes('href="/how-it-works/"'));assert(read('index.html').includes('href="/features/"'));assert(read('how-it-works/index.html').includes('Step 4'));assert(read('features/index.html').includes('Animated typography'));
  run({VERCEL_ENV:'preview',SITE_URL:'https://captions.example.com'});
  for(const r of routes)assert(read(r+'index.html').includes('noindex,nofollow'));
  assert(!fs.existsSync('vercel-output/sitemap.xml'));
@@ -30,5 +30,5 @@ try{
  assert(headers['Content-Security-Policy'].includes("script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"));
  assert(!/script-src[^;]*'unsafe-inline'/.test(headers['Content-Security-Policy']));assert(headers['Content-Security-Policy'].includes("frame-ancestors 'none'"));
  assert(headers['Strict-Transport-Security']);assert.equal(headers['X-Content-Type-Options'],'nosniff');assert.equal(conf.trailingSlash,true);
- console.log('16-page SEO and founder identity, canonical URLs, unique titles/H1s, JSON-LD graph, sitemap, 404/noindex safeguards and Vercel headers passed.');
+ console.log('18-page SEO and founder identity, canonical URLs, unique titles/H1s, JSON-LD graph, sitemap, 404/noindex safeguards and Vercel headers passed.');
 }finally{fs.rmSync('vercel-output',{recursive:true,force:true});}
