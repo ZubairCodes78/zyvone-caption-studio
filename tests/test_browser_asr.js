@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');const B=require('../dist/browser-asr.js');
+const got=B.normalize({chunks:[{text:' Hello',timestamp:[.1,.7]},{text:' world.',timestamp:[.7,1.2]},{text:' New phrase',timestamp:[2,3]},{text:'missing',timestamp:[3,null]},{text:'bad',timestamp:[4,3]}]},4);
+assert.equal(got.words.length,5);assert.equal(got.estimated,true);assert.deepEqual(got.words[0],{text:'Hello',start:.1,end:.7});assert.equal(got.words[4].end,4);const groups=B.group(got.words);assert.equal(groups[0].text,'Hello world.');assert.equal(groups[1].text,'New phrase missing');assert.equal(groups[1].end,4);
+assert.equal(B.hasAudio(new Float32Array(16000)),false);assert.equal(B.hasAudio(new Float32Array(16000).fill(.05)),true);
+const mono=B.mono({length:3,numberOfChannels:2,sampleRate:16000,getChannelData:c=>new Float32Array(c?[.1,.3,.5]:[.3,.5,.7])});assert(Math.abs(mono[0]-.2)<1e-6);assert(Math.abs(mono[2]-.6)<1e-6);console.log('Speech timestamp normalization, grouping, silence detection, and audio downmix passed.');

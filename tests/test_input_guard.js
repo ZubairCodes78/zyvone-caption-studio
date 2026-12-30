@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),g=require('../dist/input-guard.js');
+const defaults={style:'signature',font:'style',x:50,scale:100,ink:'#FFFFFF'};
+const allowed={style:['signature'],font:['style','Manrope']};
+const file={name:'clip.mp4',type:'video/mp4',size:1000};
+assert.doesNotThrow(()=>g.checkFile(file,'video'));
+for(const bad of [{...file,size:0},{...file,size:g.LIMITS.videoBytes+1},{...file,type:'text/html'},{...file,name:'clip.html'}])assert.throws(()=>g.checkFile(bad,'video'));
+assert.throws(()=>g.checkFile({name:'captions.srt',size:g.LIMITS.subtitleBytes+1},'subtitle'));
+const valid={text:'Hello world',start:0,end:1,words:[{text:'Hello',start:0,end:.5},{text:'world',start:.5,end:1}]};
+assert.deepEqual(g.cues([valid])[0].words,valid.words);
+for(const bad of [{...valid,start:NaN},{...valid,end:0},{...valid,text:{}},{...valid,text:'a'.repeat(601)},{...valid,end:Infinity}])assert.throws(()=>g.cues([bad]));
+assert.equal(g.cues([{...valid,words:[{text:'world',start:5,end:6}]}])[0].words,null);
+const attack=JSON.parse('{"version":1,"style":{"style":"signature","__proto__":{"polluted":true},"x":100000,"font":"url(https://attacker.invalid/)","ink":"red","motion":"arbitrary","scale":120},"cues":[]}');
+const p=g.project(attack,defaults,allowed);assert.deepEqual(p.style,{...defaults,scale:120});assert.equal({}.polluted,undefined);
+assert.throws(()=>g.project({version:1,style:{style:'invalid'},cues:[]},defaults,allowed));
+assert.throws(()=>g.script('x'.repeat(30001)));
+console.log('Bounded video, subtitle and project validation; allowlisted settings; prototype pollution and invalid timings passed.');

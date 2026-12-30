@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const {estimate}=require('../dist/progress-estimate.js');
+const score=(phase,params={})=>estimate({phase,...params});
+assert(score('read',{elapsed:3})>score('read',{elapsed:0}));
+assert(score('prepare',{engine:'tiny',bytes:30*1024*1024,total:45*1024*1024})>score('prepare',{engine:'tiny',bytes:0}));
+assert(score('prepare',{bytes:1e10,total:1e10})<64);
+assert(score('recognize',{elapsed:60,duration:10})<93);
+assert(score('recognize',{elapsed:20,duration:10})>score('recognize',{elapsed:1,duration:10}));
+assert.equal(score('roman',{previous:95,elapsed:0}),95);
+assert.equal(score('complete'),100);
+assert.equal(score('prepare',{previous:65}),65);
+console.log('Estimated progress stages, monotonic updates, cap and verified completion passed.');

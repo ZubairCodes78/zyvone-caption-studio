@@ -1,0 +1,11 @@
+{
+  "name": "zyvone-caption-studio",
+  "version": "2.3.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs",
+    "test": "node tests/test_progress_estimate.js && node tests/test_browser_asr.js && node tests/test_reference_catalog.js && node tests/test_vercel_build.js && node tests/test_input_guard.js && node tests/test_export_progress.js",
+    "generate:guides": "node scripts/seo-pages.mjs dist",
+    "dev": "node scripts/preview-vercel.mjs"
+  }
+}

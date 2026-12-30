@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),r=require('../dist/export-progress.js');
+for(const [phase,n] of [['prepare',0],['render',1],['finalize',96],['convert',98],['complete',100]])assert.equal(r.calculate({phase,duration:30}).percent,n);
+const mid=r.calculate({phase:'render',duration:60,current:30,elapsed:32});assert.equal(mid.percent,48);assert.equal(mid.remaining,30);assert.equal(mid.processed,30);
+assert.equal(r.calculate({phase:'render',current:60,duration:60}).percent,95);
+assert.equal(r.calculate({phase:'render',current:2,duration:60,previous:40}).percent,40);
+assert.equal(r.calculate({phase:'render',current:Infinity,duration:0}).remaining,null);
+assert.equal(r.calculate({phase:'convert',duration:60,current:60}).remaining,null);
+assert.equal(r.clock(61.6),'01:01');assert.equal(r.clock(Infinity),'00:00');
+assert.equal(r.filename('../my video.MP4','webm'),'my video.webm');
+assert.equal(r.filename('','mp4'),'ZYVONE-captioned.mp4');
+assert(r.profiles.high.video>r.profiles.balanced.video&&r.profiles.balanced.video>r.profiles.compact.video);
+console.log('Observed render progress, monotonic percentage, estimated remaining, output file names and quality presets passed.');
