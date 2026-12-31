@@ -18,7 +18,7 @@ rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});cpSync(d
 for(const p of routes){
  const file=path.join(out,p.slug,'index.html');let html=readFileSync(file,'utf8');
  // Public analytics bootstrap is first-party and uses optional consent. It never loads on an editing document.
- html=html.replace(/(<script defer src="(?:\/)?glass-motion\.js[^"]*"><\/script>)/,'<script defer src="/analytics.js?v=1"></script>$1');
+ if(!p.tool)html=html.replace(/(<script defer src="(?:\/)?glass-motion\.js[^"]*"><\/script>)/,'<script defer src="/analytics.js?v=1"></script>$1');
  html=html.replace(/theme\.css\?v=2\.6(?:\.1)?"/g,'theme.css?v=2.6.2"').replace(/app\.js\?v=2\.6(?:\.1)?"/g,'app.js?v=2.6.2"');
 
  if(origin){
@@ -28,16 +28,19 @@ for(const p of routes){
  html=html.replace(/(<script type="application\/ld\+json" id="(?:product|page)-schema">)(.*?)(<\/script>)/s,(_,a,b,c)=>{
   const old=JSON.parse(b);delete old['@context'];
   const graph=[{'@type':'Person','@id':person,name:creator.name,url:home+'about/',jobTitle:creator.role,sameAs:creator.profiles.map(([,url])=>url),worksFor:{'@id':org}},{'@type':'Organization','@id':org,name:'ZYVONE',url:creator.website,logo:'https://www.zyvone.site/app-icon.png',founder:{'@id':person}},{'@type':'WebSite','@id':site,url:home,name:'ZYVONE Caption Studio',inLanguage:'en',publisher:{'@id':org}}];
-  const page={'@type':p.profile?'ProfilePage':p.hub?'CollectionPage':'WebPage','@id':url+'#webpage',url,name:p.title||'Free AI Caption Generator for Reels & Shorts | ZYVONE',description:p.desc||old.description,inLanguage:'en',isPartOf:{'@id':site},publisher:{'@id':org},author:{'@id':person},primaryImageOfPage:{'@type':'ImageObject',url:image,width:1200,height:630}};
+  const page={'@type':p.profile?'ProfilePage':(p.hub||p.toolHub)?'CollectionPage':'WebPage','@id':url+'#webpage',url,name:p.title||'Free AI Caption Generator for Reels & Shorts | ZYVONE',description:p.desc||old.description,inLanguage:'en',isPartOf:{'@id':site},publisher:{'@id':org},author:{'@id':person},primaryImageOfPage:{'@type':'ImageObject',url:image,width:1200,height:630}};
   if(p.profile)page.mainEntity={'@id':person};
   else page.about={'@id':app};
+  if(p.toolHub)page.mainEntity={'@type':'ItemList',itemListElement:pages.filter(q=>q.tool).map((q,i)=>({'@type':'ListItem',position:i+1,name:q.nav,url:home+q.slug+'/'}))};
+  if(p.tool)page.mainEntity={'@id':url+'#tool'};
   if(p.hub)page.mainEntity={'@type':'ItemList',itemListElement:pages.filter(q=>!q.hub&&!q.profile).map((q,i)=>({'@type':'ListItem',position:i+1,name:q.nav,url:home+q.slug+'/'}))};
   if(p.slug){
+   if(p.tool)graph.push({'@type':'WebApplication','@id':url+'#tool',name:p.title,url,description:p.desc,applicationCategory:'MultimediaApplication',operatingSystem:'Web browser',isAccessibleForFree:true,offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},publisher:{'@id':org},isPartOf:{'@id':app}});
    page.breadcrumb={'@id':url+'#breadcrumb'};
    graph.push({'@type':'SoftwareApplication','@id':app,name:'ZYVONE Caption Studio',url:home,applicationCategory:'MultimediaApplication',operatingSystem:'Web browser',isAccessibleForFree:true,publisher:{'@id':org}},page,{'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:home},{'@type':'ListItem',position:2,name:p.nav,item:url}]});
   }else{
    page.mainEntity={'@id':app};
-   graph.push(page,{...old,'@id':app,url:home,image,publisher:{'@id':org},creator:{'@id':person},provider:{'@id':org},isAccessibleForFree:true,softwareVersion:'2.6.0',availableLanguage:['English','Hindi','Urdu'],subjectOf:{'@type':'CreativeWork','@id':'https://www.zyvone.site/work/caption-studio#case-study',url:'https://www.zyvone.site/work/caption-studio',name:'ZYVONE Caption Studio case study'}});
+   graph.push(page,{...old,'@id':app,url:home,image,publisher:{'@id':org},creator:{'@id':person},provider:{'@id':org},isAccessibleForFree:true,softwareVersion:'2.7.0',availableLanguage:['English','Hindi','Urdu'],subjectOf:{'@type':'CreativeWork','@id':'https://www.zyvone.site/work/caption-studio#case-study',url:'https://www.zyvone.site/work/caption-studio',name:'ZYVONE Caption Studio case study'}});
   }
   return a+JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')+c;
  });

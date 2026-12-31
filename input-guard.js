@@ -30,7 +30,7 @@ function style(input,defaults,allowed){
  const out={...defaults};const range={x:[0,100],y:[0,100],scale:[50,170],width:[32,100],wordLimit:[0,8],lineSpacing:[70,160],tracking:[-5,12],wordSpacing:[50,150],speed:[100,800],intensity:[0,100]};
  for(const [key,[min,max]] of Object.entries(range)){if(own(input,key)&&finite(input[key])&&input[key]>=min&&input[key]<=max)out[key]=input[key];}
  for(const [key,values] of Object.entries(allowed)){if(own(input,key)&&typeof input[key]==='string'&&values.includes(input[key]))out[key]=input[key];}
- for(const k of ['shadow','exitMotion'])if(typeof input[k]==='boolean')out[k]=input[k];
+ for(const k of ['shadow','exitMotion','smartHighlight'])if(typeof input[k]==='boolean')out[k]=input[k];
  for(const k of ['ink','accent'])if(typeof input[k]==='string'&&/^#[0-9a-f]{6}$/i.test(input[k]))out[k]=input[k];
  return out;
 }

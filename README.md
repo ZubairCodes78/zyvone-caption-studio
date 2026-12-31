@@ -125,3 +125,19 @@ No server/API key or database is needed for this version. Browser model resource
 
 ## SEO and security
 See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) for domain setup, eighteen real pages, AEO/GEO design, security hardening, actual verification, remaining launch gates and official references. Use `npm test` and `python -m unittest discover -s tests` to run checks; `npm run dev` starts a local-only header-aware preview. `npm run generate:guides` regenerates the seventeen static pages after changes to their source.
+
+## Caption Studio 2.7 — local editing and discovery
+
+The 2.7 release adds:
+- Search/replace across caption cues, local keyword scoring (not a generative AI or semantic model), undo/redo (bounded session history), readability/timing checks, and SRT/VTT/TXT downloads.
+- A timestamp-scaled audio waveform with cue marks and seeking; waveform data is computed from decoded audio on the user's device, not synthesized. Show it on demand or reuse audio from a transcription.
+- Preview/export aspect ratios: 9:16 (1080×1920), 4:5 (1080×1350), 1:1 (1080×1080) and 16:9 (1920×1080), with center crop and the selected caption layout.
+- Custom fonts loaded from a local TTF, OTF, WOFF or WOFF2 file for the current session only. Custom fonts are not persisted in projects; load the original font again if required.
+- A reusable local brand style and optional, single-draft recovery. Recovery retains caption text, timings, style and matching original media file metadata, not video or audio bytes. It is off by default and can be cleared from the editor. Keep original media and download project JSON for longer-term backup.
+
+Public utility routes: `/free-tools/`, `/subtitle-converter/`, `/subtitle-to-text/`, `/subtitle-checker/`, `/audio-video-to-text/`. Each of the four utility pages performs its actual task in the browser and does not initialize GTM. The transcription tool uses the same local recognition engine (model/runtime downloads require an internet connection); input limit is 10 minutes and 512 MB. Review recognition accuracy, especially names and mixed languages. Subtitle format conversion drops presentation markup and positioning metadata.
+
+### Production indexing and AI search discovery
+`npm run generate:guides` regenerates public pages; `npm run build:hostinger` builds the production root for `https://captions-zyvone.site`. `npm test` checks the 23 canonical pages, sitemap, noindex previews, structured data, privacy isolation, editor utilities and input validation. For Vercel production, set `SITE_URL=https://captions-zyvone.site`; preview deployments remain noindex.
+
+After redeployment, submit `https://captions-zyvone.site/sitemap.xml` in Google Search Console and Bing Webmaster Tools, inspect representative URLs, and confirm hosting/CDN rules permit legitimate search crawler access. The public robots rules permit crawling while excluding source/config paths; useful static answers, author attribution, real tools, canonical URLs and truthful WebApplication schema support search and AI discovery. No ranking, citation, or recommendation is guaranteed. Avoid fabricated reviews, mass derivative pages or keyword stuffing.

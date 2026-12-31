@@ -52,7 +52,7 @@ function group(words){const cues=[],part=[];function flush(){if(!part.length)ret
 let worker=null,seq=0;function terminate(){worker?.terminate();worker=null;}
 function recognize(audio,key,language,signal,onProgress){
  check(signal);if(!root.Worker||!root.WebAssembly)throw Error('Browser AI is not supported. Use recent Chrome or Edge.');
- if(!worker)worker=new Worker('asr-worker.js?v=2.2',{type:'module'});const id=++seq;
+ if(!worker)worker=new Worker('/asr-worker.js?v=2.2',{type:'module'});const id=++seq;
  return new Promise((resolve,reject)=>{const active=worker;let timer;const cleanup=()=>{clearTimeout(timer);signal.removeEventListener('abort',cancel);active.removeEventListener('message',message);active.removeEventListener('error',fail);};const cancel=()=>{cleanup();terminate();reject(abortError())};const fail=e=>{cleanup();terminate();reject(Error(e.message||'The browser could not load the speech engine. Check your internet connection and try again.'))};const timeout=()=>{cleanup();terminate();reject(Error('Speech recognition timed out. Try the fast model or a shorter clip.'));};const arm=()=>{clearTimeout(timer);timer=setTimeout(timeout,12*60*1000)};const message=e=>{const d=e.data;if(d.id!==id)return;arm();if(d.type==='status'||d.type==='download'){onProgress(d);return}cleanup();if(d.type==='complete')resolve(d.result);else{terminate();reject(Error(d.message||'Speech recognition failed.'));}};active.addEventListener('message',message);active.addEventListener('error',fail);signal.addEventListener('abort',cancel,{once:true});arm();active.postMessage({type:'transcribe',id,key,language,audio},[audio.buffer]);});
 }
 const api={decode,normalize,group,recognize,hasAudio,mono};root.BrowserASR=api;if(typeof module!=='undefined')module.exports=api;

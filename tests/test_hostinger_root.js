@@ -18,7 +18,7 @@ try{
  assert(fs.readFileSync('404.html','utf8').includes('noindex,nofollow'));
  const robot=fs.readFileSync('robots.txt','utf8'),map=fs.readFileSync('sitemap.xml','utf8');
  assert(robot.includes('Sitemap: '+origin+'/sitemap.xml'));assert(robot.includes('Allow: /'));assert(robot.includes('Disallow: /scripts/'));
- assert.equal((map.match(/<loc>/g)||[]).length,18);
+ assert.equal((map.match(/<loc>/g)||[]).length,23);
  assert(map.includes('<loc>'+origin+'/hinglish-captions/</loc>'));
  const ht=fs.readFileSync('.htaccess','utf8');
  assert(ht.includes('DirectoryIndex index.html'));assert(ht.includes('Options -Indexes'));assert(ht.includes('ErrorDocument 404 /404.html'));assert(!ht.includes('X-Robots-Tag "noindex, nofollow"'));assert(ht.includes('dist|scripts|tests'));assert(ht.includes('Content-Security-Policy'));

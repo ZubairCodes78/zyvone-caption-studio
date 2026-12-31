@@ -124,7 +124,7 @@ const MOTIONS=[
 {id:'flip',label:'Vertical unfold',desc:'Subtle vertical unfold'},
 {id:'punch',label:'Punch in',desc:'Impact from overscale'},
 ];
-const defaults=()=>({language:'en',motion:'rise',speed:300,intensity:65,exitMotion:false,style:'signature',x:50,y:71,scale:100,width:88,wordLimit:0,lineSpacing:100,tracking:0,wordSpacing:100,font:'style',align:'center',letterCase:'original',ink:'#F2F1EC',accent:LIME,shadow:true});
+const defaults=()=>({language:'en',aspect:'9:16',smartHighlight:false,motion:'rise',speed:300,intensity:65,exitMotion:false,style:'signature',x:50,y:71,scale:100,width:88,wordLimit:0,lineSpacing:100,tracking:0,wordSpacing:100,font:'style',align:'center',letterCase:'original',ink:'#F2F1EC',accent:LIME,shadow:true});
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,Number(n)||0));const fmt=n=>{n=Math.max(0,n||0);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')};
 let conf={...defaults(),...REFERENCE_STYLES.find(s=>s.id==='ac-signature').preset,style:'ac-signature'},cues=[],duration=8,mediaReady=false,transcribing=false,sourceFile=null,sourceUrl=null,demo=true,local=false,localServer=false,filter='reference',selected=0,drag=null,recording=false,recorder=null,abort=false,audioCtx=null,audioSource=null,audioDest=null,noticeTimer,styleImages=[],samplePristine=true,replayUntil=null,romanData=null;
 const font=(size,f='Manrope',weight=800,italic=false)=>`${italic?'italic ':''}${weight} ${size}px "${f}"`;
@@ -333,11 +333,7 @@ function paintPremium(c,tokens,x,y,max,base,face,serif,s,wi,kind){
  }
 }
 
-const STOPWORDS=new Set(['a','an','the','and','or','in','to','of','is','it','you','i','my','we','this','that','with','for','on','are','was','ki','ka','ke','ko','se','hai','ho','mein','me','ye','aur','apna','ek']);
-function focusWord(tokens,cue){
- if(Number.isInteger(cue.emphasis)&&cue.emphasis>=0&&cue.emphasis<tokens.length)return cue.emphasis;
- let best=-1,score=-1;tokens.forEach((a,i)=>{const w=a.text.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');const n=STOPWORDS.has(w)?0:w.length;if(n>=score){best=i;score=n}});return Math.max(0,best)
-}
+function focusWord(tokens,cue){return ZyvoneCore.keyword(tokens,cue)}
 // Build visual captions from source word timestamps without rewriting the transcript.
 function visualCue(cue,t,s,preset){
  const limit=Number(s.wordLimit)||Number(preset?.words)||0;if(!limit)return cue;
@@ -514,7 +510,7 @@ function paintReference(c,cue,tokens,wi,s,style,x,y,max,base,still,t){
  const alignText=(a,r)=>s.letterCase==='lower'?a.toLowerCase():s.letterCase==='upper'||r.upper?a.toUpperCase():a;
  const smooth=p=>1-Math.pow(1-clamp(p,0,1),3);
  function phase(i){const w=wi.words[i];return still||i<wi.i?1:!w||i>wi.i?0:clamp((t-w.start)/Math.max(.055,Math.min((s.speed||300)/1000,Math.max(.055,(w.end-w.start)*.82))),0,1)}
- const rows=style.rows;
+ const rows=style.rows;const keyword=s.smartHighlight?focusWord(tokens,cue):-1;
  let groups=[];
  if(style.solo){groups=[{r:rows[0],ts:[tokens[wi.i]||tokens[0]]}]}
  else if(tokens.length===1){groups=[{r:rows.reduce((a,b)=>b.size>a.size?b:a),ts:tokens}]}
@@ -561,8 +557,8 @@ function paintReference(c,cue,tokens,wi,s,style,x,y,max,base,still,t){
    if(r.stretch)c.scale(1,r.stretch);
    if(active&&r.activeBg){rounded(c,-width/2-size*.22,-size*.62,width+size*.44,size*1.24,size*.15,resolveColor(r.activeBg))}
    fontSpec(r,size,alt,italic);
-   let fill=resolveColor(active&&r.active?r.active:r.color),glow=s.shadow?resolveColor(active&&r.activeGlow?r.activeGlow:r.glow):null;
-   if(r.gradient){const gg=c.createLinearGradient(0,-size*.60,0,size*.60);gg.addColorStop(0,resolveColor(r.gradient[0]));gg.addColorStop(1,resolveColor(r.gradient[1]));fill=gg}
+   let fill=keyword===a.idx&&!(active&&r.activeBg)?s.accent:resolveColor(active&&r.active?r.active:r.color),glow=s.shadow?resolveColor(active&&r.activeGlow?r.activeGlow:r.glow):null;
+   if(r.gradient&&(keyword!==a.idx||active&&r.activeBg)){const gg=c.createLinearGradient(0,-size*.60,0,size*.60);gg.addColorStop(0,resolveColor(r.gradient[0]));gg.addColorStop(1,resolveColor(r.gradient[1]));fill=gg}
    if(s.shadow&&r.shadow){const sh=r.shadow;c.shadowColor=sh==='warm'?'#1E140A8C':sh==='pixel'?'#00553B':'#000000A3';c.shadowBlur=sh==='pixel'?0:sh==='hard'?size*.16:size*.09;c.shadowOffsetX=sh==='pixel'?size*.03:0;c.shadowOffsetY=sh==='hard'?size*.12:size*.046}
    if(glow){
      c.save();c.fillStyle=typeof fill==='string'?fill:r.color;c.shadowColor=glow;c.shadowOffsetX=0;c.shadowOffsetY=0;
@@ -577,14 +573,14 @@ function paintReference(c,cue,tokens,wi,s,style,x,y,max,base,still,t){
  }
 }
 
-function paintCaption(c,cue,t,s,still=false){
- if(!cue||!cue.text.trim())return;const style=s.style,preset=STYLES.find(a=>a.id===style);cue=visualCue(cue,t,s,preset);const wi=wordInfo(cue,t),tokens=splitWords(cased(cue.text,s)).map((text,idx)=>({text,idx})),x=W*s.x/100,y=H*s.y/100,max=W*s.width/100,scale=s.scale/100,base=68*scale,face=s.font==='style'?'Manrope':s.font,serif=s.font==='style'?'Playfair Reel':s.font;
+function paintCaption(c,cue,t,s,still=false,frameW=W,frameH=H){
+ if(!cue||!cue.text.trim())return;const style=s.style,preset=STYLES.find(a=>a.id===style);cue=visualCue(cue,t,s,preset);const wi=wordInfo(cue,t),tokens=splitWords(cased(cue.text,s)).map((text,idx)=>({text,idx})),x=frameW*s.x/100,y=frameH*s.y/100,max=frameW*s.width/100,scale=s.scale/100*Math.min(frameW,frameH)/1080,base=68*scale,face=s.font==='style'?'Manrope':s.font,serif=s.font==='style'?'Playfair Reel':s.font;
  c.save();
  const motion=still?motionFrame(1e3,1e3,1e3,{...s,exitMotion:false}):motionFrame(Math.max(0,t-cue.start),Math.max(0,cue.end-t),Math.max(.05,cue.end-cue.start),s);
  c.globalAlpha=motion.alpha;
  c.translate(x+motion.dx,y+motion.dy);c.scale(motion.sx,motion.sy);c.translate(-x,-y);
  if(motion.blur>.1&&'filter' in c)c.filter='blur('+motion.blur+'px)';
- if(motion.reveal<1){c.beginPath();c.rect(x-max/2-45,0,(max+90)*motion.reveal,H);c.clip();}
+ if(motion.reveal<1){c.beginPath();c.rect(x-max/2-45,0,(max+90)*motion.reveal,frameH);c.clip();}
  const yy=y;
  const premium=STYLES.find(a=>a.id===style)?.layout;
  if(premium==='reference'){paintReference(c,cue,tokens,wi,s,preset,x,yy,max,base,still,t)}
@@ -622,8 +618,8 @@ function draw(now=performance.now()){
  ensureEditorFonts();if(!typographyReady&&!recording)return;
  const t=video.currentTime||0; if(replayUntil!==null&&t>=replayUntil&&!recording){video.pause();replayUntil=null;} const cue=cueAt(t), state=JSON.stringify([t,conf,cue,video.readyState,video.paused,video.src,demo]);
  if(video.paused&&!recording&&state===lastFrame)return;lastFrame=state;
- ctx.clearRect(0,0,W,H);if(!demo){ctx.fillStyle='#191c17';ctx.fillRect(0,0,W,H);if(video.readyState>=2)cover(ctx,video);}
- paintCaption(ctx,cue,t,conf,video.paused&&!recording);
+ ctx.clearRect(0,0,canvas.width,canvas.height);if(!demo){ctx.fillStyle='#191c17';ctx.fillRect(0,0,canvas.width,canvas.height);if(video.readyState>=2)cover(ctx,video,canvas.width,canvas.height);}
+ paintCaption(ctx,cue,t,conf,video.paused&&!recording,canvas.width,canvas.height);
  if(!recording){$('seek').value=t;$('time').textContent=fmt(t)+' / '+fmt(duration);const i=cues.findIndex(c=>t>=c.start&&t<c.end);if(i!==lastActiveCue){lastActiveCue=i;document.querySelectorAll('.cue,.timeline button').forEach(el=>{const active=Number(el.dataset.index)===i;el.classList.toggle('active',active);if(el.tagName==='BUTTON'){if(active)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')}});if(!video.paused&&i>=0){const rail=$('timeline'),item=rail.querySelector('[data-index="'+i+'"]');if(item){const r=rail.getBoundingClientRect(),b=item.getBoundingClientRect();if(b.left<r.left||b.right>r.right)rail.scrollBy({left:b.left-r.left-8,behavior:reducedMotion.matches?'instant':'smooth'})}}}$('play').textContent=video.paused?'▶':'Ⅱ';}
 }
 let editorInitialized=false,styleListKey='';
@@ -658,7 +654,8 @@ function motionCards(){
  $('motions').replaceChildren();
  for(const m of MOTIONS){const b=document.createElement('button');b.className='motion-card';b.dataset.motion=m.id;b.title=m.desc;const box=document.createElement('span');box.className='motion-tile';const preview=document.createElement('span');preview.className='motion-word';preview.textContent='Aa';box.append(preview);const name=document.createElement('b');name.textContent=m.label;b.append(box,name);$('motions').append(b);}motionUI();
 }
-function propertyUI(){languageUI();motionUI();for(const k of ['x','y','scale','width','font','align','letterCase','ink','accent','wordLimit','lineSpacing','tracking','wordSpacing'])$(k).value=conf[k];$('spacingVal').textContent=conf.lineSpacing+'%';$('trackingVal').textContent=conf.tracking+'%';$('wordSpacingVal').textContent=conf.wordSpacing+'%';$('typefacePair').textContent=conf.font==='style'?((STYLES.find(s=>s.id===conf.style)?.fontNames||'Template default typeface')+(STYLES.find(s=>s.id===conf.style)?.fontSubstitutions?.length?' · Licensed substitute: '+STYLES.find(s=>s.id===conf.style).fontSubstitutions.join(', '):'')):conf.font;$('shadow').checked=conf.shadow;$('scaleVal').textContent=conf.scale+'%';$('widthVal').textContent=conf.width+'%';$('selectedStyle').textContent=STYLES.find(s=>s.id===conf.style).label}
+function propertyUI(){languageUI();motionUI();syncFrame();for(const k of ['x','y','scale','width','font','align','letterCase','ink','accent','wordLimit','lineSpacing','tracking','wordSpacing'])$(k).value=conf[k];$('spacingVal').textContent=conf.lineSpacing+'%';$('trackingVal').textContent=conf.tracking+'%';$('wordSpacingVal').textContent=conf.wordSpacing+'%';$('typefacePair').textContent=conf.font==='style'?((STYLES.find(s=>s.id===conf.style)?.fontNames||'Template default typeface')+(STYLES.find(s=>s.id===conf.style)?.fontSubstitutions?.length?' · Licensed substitute: '+STYLES.find(s=>s.id===conf.style).fontSubstitutions.join(', '):'')):conf.font;$('shadow').checked=conf.shadow;$('scaleVal').textContent=conf.scale+'%';$('widthVal').textContent=conf.width+'%';$('selectedStyle').textContent=STYLES.find(s=>s.id===conf.style).label;window.ZyvoneEditor?.changed()}
+function syncFrame(){const [w,h]=ZyvoneCore.geometry(conf.aspect);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;lastFrame=''}canvas.dataset.aspect=conf.aspect||'9:16';$('frameRatio').value=conf.aspect||'9:16';$('frameSize').textContent=w+' × '+h;$('smartHighlight').checked=!!conf.smartHighlight;}
 function updateTiming(){ $('projectStats').textContent=(demo?'Sample':cues.length+' captions')+' · '+fmt(duration); $('timingStatus').textContent=demo?'Illustrative sample timings':!cues.length?'No captions yet':cues.every(c=>c.words?.length)?'Word-timed transcription':cues.some(c=>c.words?.length)?'Mixed word timing':'Estimated word timing';}
 function cleanCues(list){
  const out=[];for(const c of list){if(!c||!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||!c.text.trim())continue;
@@ -692,7 +689,7 @@ function listCues(){
    label.append(caption,input);timing.append(label);return input;
   };
   const st=makeTime('Start',cue.start),en=makeTime('End',cue.end);
-  const txt=document.createElement('textarea');txt.value=cue.text;txt.rows=2;txt.setAttribute('aria-label','Caption '+(i+1)+' text');
+  const txt=document.createElement('textarea');txt.value=cue.text;txt.rows=2;txt.maxLength=ZyvoneInputGuard.LIMITS.cueText;txt.setAttribute('aria-label','Caption '+(i+1)+' text');
   const change=()=>{
    if(st.value===''||en.value===''||!Number.isFinite(st.valueAsNumber)||!Number.isFinite(en.valueAsNumber)){st.value=cue.start.toFixed(3);en.value=cue.end.toFixed(3);return}
    samplePristine=false;const start=clamp(st.value,0,Math.max(0,duration-.05)),end=clamp(en.value,start+.05,duration);
@@ -705,14 +702,14 @@ function listCues(){
   const pick=document.createElement('select');pick.setAttribute('aria-label','Caption '+(i+1)+' emphasis');
   const auto=document.createElement('option');auto.value='auto';auto.textContent='Auto';pick.append(auto);
   splitWords(cue.text).forEach((word,j)=>{const option=document.createElement('option');option.value=j;option.textContent=word;pick.append(option)});
-  pick.value=Number.isInteger(cue.emphasis)?String(cue.emphasis):'auto';pick.onchange=()=>{cue.emphasis=pick.value==='auto'?null:Number(pick.value);lastFrame='';samplePristine=false};em.append(pick);
+  pick.value=Number.isInteger(cue.emphasis)?String(cue.emphasis):'auto';pick.onchange=()=>{cue.emphasis=pick.value==='auto'?null:Number(pick.value);lastFrame='';samplePristine=false;window.ZyvoneEditor?.changed()};em.append(pick);
   div.append(head,timing,txt,em);cards.append(div);
   const b=document.createElement('button');b.type='button';b.dataset.index=i;b.style.flexBasis=Math.max(124,Math.min(300,(cue.end-cue.start)*52))+'px';
   const time=document.createElement('span');time.className='timeline-stamp';time.textContent=cueTimestamp(cue.start);
   const name=document.createElement('span');name.className='timeline-caption';name.textContent=cue.text;
   b.append(time,name);b.title=cueTimestamp(cue.start)+' – '+cueTimestamp(cue.end)+' · '+cue.text;b.setAttribute('aria-label','Go to caption '+(i+1)+': '+b.title);b.onclick=()=>video.currentTime=cue.start+.001;tiles.append(b)
  });
- cueList.replaceChildren(cards);timeline.replaceChildren(tiles);cueList.scrollTop=scrollTop;timeline.scrollLeft=scrollLeft;updateTiming();
+ cueList.replaceChildren(cards);timeline.replaceChildren(tiles);cueList.scrollTop=scrollTop;timeline.scrollLeft=scrollLeft;updateTiming();window.ZyvoneEditor?.changed();
 }
 function showDialog(title,msg,prog=false){stopASRLoading();resetRenderPanel();$('dialogTitle').textContent=title;$('dialogText').textContent=msg;$('progress').hidden=!prog;$('cancelExport').hidden=true;$('cancelASR').hidden=true;$('closeDialog').disabled=false;if(!$('dialog').open)$('dialog').showModal()}
 function sample(){if(recording||transcribing)return;mediaReady=false;samplePristine=true;replayUntil=null;if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=null;sourceFile=null;demo=true;video.src='sample-clock.mp4';duration=8;const sampleText=conf.language==='en'?['Build a better system.','Stop chasing more tools.','Make every word matter.']:['Apna system better banao.','Har tool use mat karo.','Smart kaam karo, hard nahi.'];cues=sampleText.map((text,i)=>makeCue(text,[0,2.6,5.2][i],[2.6,5.2,8][i]));canvas.classList.add('transparent-preview');$('projectName').textContent=(conf.language==='en'?'English':'Hinglish')+' · Transparent caption demo';listCues()}
@@ -745,21 +742,20 @@ const stopDrag=()=>{drag=null;canvas.classList.remove('drag')};canvas.onpointeru
 $('play').onclick=()=>video.paused?video.play().catch(()=>notice('Playback unavailable')):video.pause();$('restart').onclick=()=>{video.currentTime=0};$('seek').oninput=()=>{video.currentTime=Number($('seek').value)};
 $('paste').onclick=()=>$('manual').hidden=!$('manual').hidden;
 $('applyScript').onclick=async()=>{let text;try{text=ZyvoneInputGuard.script($('script').value)}catch(e){return notice(e.message)}try{if(conf.language!=='en')text=await romanize(text)}catch(e){notice('Roman conversion unavailable; original text kept.')}const words=splitWords(text);if(!words.length)return notice('Paste your script first.');if(words.length>ZyvoneInputGuard.LIMITS.cues*5)return notice('Use a shorter script.');const groups=[];for(let i=0;i<words.length;i+=5)groups.push(words.slice(i,i+5));samplePristine=false;let cursor=0;cues=groups.map(group=>{const start=cursor;cursor+=duration*group.length/words.length;return makeCue(group.join(' '),start,cursor)});$('manual').hidden=true;listCues();notice('Cues created with estimated timings. Review before exporting.')};
-function parseTime(s){const parts=s.replace(',','.').split(':').map(Number);return parts.reduce((a,b)=>a*60+b,0)}
-function parseSubs(text){return text.replace(/\r/g,'').split(/\n\s*\n/).map(block=>{const ls=block.split('\n'),i=ls.findIndex(x=>x.includes('-->'));if(i<0)return null;const [a,b]=ls[i].split('-->').map(s=>s.trim().split(/\s/)[0]),start=parseTime(a),end=parseTime(b);return makeCue(ls.slice(i+1).join(' ').replace(/<[^>]+>/g,''),start,end)}).filter(c=>c&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.start>=0&&c.end>c.start&&c.text)}
+function parseSubs(text){const result=ZyvoneCore.parseSubtitles(text);if(result.errors.length)throw Error(result.errors[0]);return result.cues.map(c=>makeCue(c.text.replace(/\s*\n\s*/g,' '),c.start,c.end))}
 $('subtitle').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(recording||transcribing){e.target.value='';return notice('Wait for the current operation.')}try{ZyvoneInputGuard.checkFile(f,'subtitle');const text=await f.text(),parsed=/\.json$/i.test(f.name)?JSON.parse(text):parseSubs(text);const arr=ZyvoneInputGuard.cues(Array.isArray(parsed)?parsed:parsed?.cues);cues=arr.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));samplePristine=false;if(conf.language!=='en')await romanizeCues();listCues();notice(cues.length?cues.length+' caption cues imported':'No imported cues overlap this video.')}catch(err){notice('Could not read subtitles: '+err.message)}e.target.value=''};
 $('addCue').onclick=()=>{samplePristine=false;const start=clamp(video.currentTime,0,Math.max(0,duration-.1));cues.push(makeCue('Edit this caption',start,Math.min(duration,start+2)));listCues()};
 function srtTime(t){const m=Math.round(t*1000),h=Math.floor(m/3600000),mi=Math.floor(m/60000)%60,s=Math.floor(m/1000)%60;return [h,mi,s].map(x=>String(x).padStart(2,'0')).join(':')+','+String(m%1000).padStart(3,'0')}
 function download(data,name,type){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 $('downloadSrt').onclick=()=>{if(!cues.length)return notice('No captions to export');download(cues.map((c,i)=>`${i+1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join('\n'),'captions.srt','text/plain')};
 $('saveProject').onclick=()=>download(JSON.stringify({version:1,style:conf,cues},null,2),'caption-project.json','application/json');
-$('loadProject').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(recording||transcribing){e.target.value='';return notice('Wait for the current operation.')}try{ZyvoneInputGuard.checkFile(file,'project');const allowed={style:STYLES.map(s=>s.id),font:[...$('font').options].map(o=>o.value),motion:MOTIONS.map(m=>m.id),language:['en','hinglish','hi','ur'],align:['center','left','right'],letterCase:['original','upper','lower']};const x=ZyvoneInputGuard.project(JSON.parse(await file.text()),defaults(),allowed);samplePristine=false;conf=x.style;cues=x.cues.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));propertyUI();styleCards();listCues();notice('Project restored. Keep the original video loaded; upload it before restoring another project.') }catch(err){notice('Could not restore project: '+err.message)}finally{e.target.value=''}};
+$('loadProject').onchange=async e=>{const file=e.target.files[0];if(!file)return;if(recording||transcribing){e.target.value='';return notice('Wait for the current operation.')}try{ZyvoneInputGuard.checkFile(file,'project');const allowed={style:STYLES.map(s=>s.id),font:[...$('font').options].map(o=>o.value),motion:MOTIONS.map(m=>m.id),language:['en','hinglish','hi','ur'],aspect:['9:16','4:5','1:1','16:9'],align:['center','left','right'],letterCase:['original','upper','lower']};const x=ZyvoneInputGuard.project(JSON.parse(await file.text()),defaults(),allowed);samplePristine=false;conf=x.style;cues=x.cues.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));propertyUI();styleCards();listCues();notice('Project restored. Keep the original video loaded; upload it before restoring another project.') }catch(err){notice('Could not restore project: '+err.message)}finally{e.target.value=''}};
 let asrController=null;
 async function detect(){
- $('mode').textContent='ZYVONE AI · v2.6';
+ $('mode').textContent='ZYVONE AI · v2.7';
  // Prefer the existing loopback Faster Whisper engine when actually available.
  if(!['127.0.0.1','localhost'].includes(location.hostname))return;
- try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.6';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
+ try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('application/json'))return;const a=await r.json();localServer=a.local===true;local=localServer&&a.whisper===true;if(local){$('mode').textContent='ZYVONE AI · v2.7';$('speechModel').disabled=true;$('runtimeHint').textContent='Free, private caption generation. First use may take a little longer.'}}catch(_){}
 }
 const ASR_JOKES=[
  'Your filler words have nowhere to hide.',
@@ -829,7 +825,7 @@ $('generate').onclick=async()=>{
  try{
   let generated=[],estimated=false;
   if(local){setASRPhase('recognize');const r=await fetch('/api/transcribe?language='+encodeURIComponent(mode),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:sourceFile,signal});const a=await r.json();if(!r.ok)throw Error(a.error||'Transcription failed');generated=a.cues||[];}
-  else{const pcm=await BrowserASR.decode(sourceFile,signal,asrStatus);const result=await BrowserASR.recognize(pcm,model,mode,signal,d=>d.type==='download'?asrDownload(d):asrStatus(d.message));const n=BrowserASR.normalize(result,duration);estimated=n.estimated;if(mode!=='en'){asrStatus('Converting recognized Hindi and Urdu words to Roman text…');for(const w of n.words){if(signal.aborted)throw new DOMException('Cancelled','AbortError');w.text=await romanize(w.text);}}generated=BrowserASR.group(n.words);}
+  else{const pcm=await BrowserASR.decode(sourceFile,signal,asrStatus);window.ZyvoneEditor?.setPCM(pcm,sourceFile);const result=await BrowserASR.recognize(pcm,model,mode,signal,d=>d.type==='download'?asrDownload(d):asrStatus(d.message));const n=BrowserASR.normalize(result,duration);estimated=n.estimated;if(mode!=='en'){asrStatus('Converting recognized Hindi and Urdu words to Roman text…');for(const w of n.words){if(signal.aborted)throw new DOMException('Cancelled','AbortError');w.text=await romanize(w.text);}}generated=BrowserASR.group(n.words);}
   if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(!generated.length)throw Error('No timed speech detected. Check the recording or try ZYVONE Precision.');cues=generated.map(c=>makeCue(c.text,c.start,c.end,c.words,c.emphasis));samplePristine=false;listCues();if(estimated)$('timingStatus').textContent='Speech timestamps · some words estimated';await finishASRProgress();$('dialog').close();notice('Captions generated. Review text, spelling and timing before export.');
  }catch(e){cues=old;if(e.name==='AbortError'){$('dialog').close();notice('Caption generation cancelled.')}else{let msg=e.message||'Unknown error';if(/fetch|download|network|imported module|failed to load|CORS|Unauthorized|Forbidden/i.test(msg))msg='We couldn’t get ZYVONE AI ready. Check your internet connection, then try again.';else if(/whisper|onnx|hugging|xenova|transformers|model|runtime|wasm/i.test(msg))msg='ZYVONE AI could not complete this clip. Try the Fast mode or a shorter video.';showDialog('Could not generate captions',msg);}}
  finally{stopASRLoading();asrController=null;transcribing=false;$('generate').disabled=false;$('language').disabled=false;$('speechModel').disabled=local;$('closeDialog').disabled=false;$('cancelASR').hidden=true;$('cancelASR').disabled=false;}
@@ -861,7 +857,7 @@ function openExportSettings(){
  $('exportFormat').querySelector('[value="webm"]').disabled=!webm.length;
  if($('exportFormat').selectedOptions[0].disabled)$('exportFormat').value='auto';
  $('exportFilename').value=(sourceFile?.name||'ZYVONE').replace(/\.[^.]+$/,'').slice(0,65)+'-captioned';
- $('exportDuration').textContent=ZyvoneRender.clock(duration);$('exportCueCount').textContent=cues.length+' captions';
+ $('exportFrameSize').textContent=canvas.width+' × '+canvas.height;$('exportFrameRatio').textContent=conf.aspect+' · 30 FPS';$('exportDuration').textContent=ZyvoneRender.clock(duration);$('exportCueCount').textContent=cues.length+' captions';
  updateExportEstimate();$('exportSetup').showModal();
 }
 $('exportQuality').onchange=updateExportEstimate;
@@ -900,7 +896,7 @@ async function exportVideo(options){
   await audioCtx.resume();
   if(video.currentTime>.015||video.seeking){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{video.removeEventListener('seeked',done);reject(Error('Could not seek to the beginning of the video.'))},5000);function done(){clearTimeout(timer);resolve()}video.addEventListener('seeked',done,{once:true});video.currentTime=0})}
   if(abort)throw new DOMException('Cancelled','AbortError');
-  ctx.fillStyle='#191c17';ctx.fillRect(0,0,W,H);cover(ctx,video);paintCaption(ctx,cueAt(0),0,conf);
+  ctx.fillStyle='#191c17';ctx.fillRect(0,0,canvas.width,canvas.height);cover(ctx,video,canvas.width,canvas.height);paintCaption(ctx,cueAt(0),0,conf,false,canvas.width,canvas.height);
   stream=canvas.captureStream(30);for(const track of audioDest.stream.getAudioTracks())stream.addTrack(track);
   const chunks=[];activeRecorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:profile.video,audioBitsPerSecond:profile.audio});recorder=activeRecorder;
   const result=new Promise((resolve,reject)=>{activeRecorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};activeRecorder.onerror=e=>reject(e.error||Error('Recorder error'));activeRecorder.onstop=()=>resolve(new Blob(chunks,{type:activeRecorder.mimeType||mime}))});result.catch(()=>{});
@@ -918,8 +914,8 @@ async function exportVideo(options){
   }
   if(abort)throw new DOMException('Cancelled','AbortError');
   const name=ZyvoneRender.filename(options.name,mp4?'mp4':'webm');lastExport={blob,name};
-  download(blob,name,blob.type);renderMetrics('complete',duration);$('dialogTitle').textContent='Video exported';$('renderOutput').textContent=name+' · '+(blob.size/1000000).toFixed(1)+' MB · 1080 × 1920';$('downloadAgain').hidden=false;$('cancelExport').hidden=true;
-  notice(mp4?'1080p MP4 ready.':'1080p WebM ready.');
+  download(blob,name,blob.type);renderMetrics('complete',duration);$('dialogTitle').textContent='Video exported';$('renderOutput').textContent=name+' · '+(blob.size/1000000).toFixed(1)+' MB · '+canvas.width+' × '+canvas.height;$('downloadAgain').hidden=false;$('cancelExport').hidden=true;
+  notice(mp4?'MP4 ready.':'WebM ready.');
  }catch(e){
   if(abort||e.name==='AbortError'){$('dialog').close();resetRenderPanel();notice('Export cancelled.')}
   else showDialog('Export failed',e.message||'Please try again.');
@@ -930,8 +926,8 @@ async function exportVideo(options){
 $('export').onclick=openExportSettings;
 $('startExport').onclick=()=>{const options={quality:$('exportQuality').value,format:$('exportFormat').value,name:$('exportFilename').value};$('exportSetup').close();exportVideo(options)};
 $('language').onchange=()=>{conf.language=$('language').value;languageUI();if(demo&&samplePristine)sample();drawThumbs()};
-$('motions').onclick=e=>{const b=e.target.closest('[data-motion]');if(!b)return;conf.motion=b.dataset.motion;motionUI();replayMotion()};
-for(const k of ['speed','intensity','exitMotion'])$(k).oninput=()=>{conf[k]=k==='exitMotion'?$(k).checked:Number($(k).value);motionUI()};
+$('motions').onclick=e=>{const b=e.target.closest('[data-motion]');if(!b)return;conf.motion=b.dataset.motion;motionUI();window.ZyvoneEditor?.changed();replayMotion()};
+for(const k of ['speed','intensity','exitMotion'])$(k).oninput=()=>{conf[k]=k==='exitMotion'?$(k).checked:Number($(k).value);motionUI();window.ZyvoneEditor?.changed()};
 function replayMotion(){if(recording)return;if(!cues.length)return notice('Add a caption to preview animation.');const c=cueAt(video.currentTime)||cues[0];video.currentTime=c.start;replayUntil=Math.max(c.start+.1,c.end-.06);video.play().catch(()=>notice('Playback unavailable'))}
 $('replayMotion').onclick=replayMotion;
 $('romanize').onclick=async()=>{try{await romanizeCues();samplePristine=false;listCues();notice('Roman text ready. Review spellings.')}catch(e){notice('Roman conversion unavailable: '+e.message)}};
