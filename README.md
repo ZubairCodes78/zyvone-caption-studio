@@ -31,6 +31,12 @@ Open the hosted editor, play the 8-second silent illustrative sample, switch its
 - Responsive CSS, click/hover feedback, passive scroll-progress indicator, progressive one-time viewport entrances and reduced-motion support. No extra motion runtime dependencies.
 - Caption renderer, ASR, templates, placement, video format and export logic remain unchanged.
 
+## Adaptive UI performance
+- The first page loads only the visible demo's font faces. Gallery captions and transparent editor thumbnails render as they approach the viewport, one static canvas paint per frame. The editor initializes when opened, not during the landing-page boot.
+- Video decoding and demo canvas animation pause during scrolling, when previews leave the viewport, when the tab is hidden, or when the studio opens. Scroll is native; entrance animations use opacity and transforms. The low-power path reduces preview frame rate, backdrop blur and expensive shadows; OS reduced-motion settings are honored.
+- User video export remains 1080 × 1920 and is independent of the landing-preview frame-rate limit. Local model downloading/transcription and real-time rendering still depend on hardware and connection speed.
+- Existing hosting security and deployment rules remain unchanged. The existing SEO pages and production canonicals are preserved.
+
 ## Production discovery (2026-12-31)
 - Canonical domain: https://captions-zyvone.site. Hostinger root builds default to production; use --preview explicitly for a temporary site. Source and Vercel previews remain noindex.
 - The production sitemap contains 18 canonical URLs. Entity IDs align with the agency, practical examples and Q&A are visible, and the agency case study links to the product.

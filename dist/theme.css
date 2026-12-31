@@ -66,3 +66,31 @@ body:not(.editing) .top .brand{grid-row:1;grid-column:1}.top .nav-cta{grid-row:1
 .portrait-studio .demo-canvas-meta span{display:inline}
 @media(max-width:1000px){.portrait-studio .demo-video-area .demo-frame,.portrait-studio .demo-canvas-meta{width:178px}}
 @media(max-width:760px){.portrait-studio .demo-video-area .demo-frame,.portrait-studio .demo-canvas-meta{width:170px}}
+
+/* Performance pass: retain the warm editorial glass finish, avoid large repaint regions. */
+body:not(.editing),body.editing,.guide-page{background-attachment:scroll}
+.launch-hero:before{filter:none}
+body:not(.editing) .top,.editing .top,.guide-header{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(252,248,246,.93)}
+.launch-demo,.gallery-toolbar,.editing .panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+.gallery-frame,.demo-frame{contain:paint}
+#heroSignature,.gallery-frame canvas{background:#332b28 url('/poster.jpg') center/cover no-repeat}
+.glass-reveal{animation:zyvone-reveal .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--glass-delay,0ms)}
+@keyframes zyvone-reveal{from{opacity:.66;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){.launch-copy{animation:zyvone-reveal .45s cubic-bezier(.2,.8,.2,1) both}}
+@supports(animation-timeline:scroll()){
+ @media(prefers-reduced-motion:no-preference){
+  .site-scroll-line{animation:zyvone-scroll 1ms linear both;animation-timeline:scroll(root block)}
+  @keyframes zyvone-scroll{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ }
+}
+:where(.launch-primary,.launch-secondary,.nav-cta,.demo-apply,.gallery-play,.gallery-use,.founder-social a,.button){transition:transform .18s var(--glass-ease),translate .18s var(--glass-ease),scale .12s var(--glass-ease),background-color .14s,color .14s}
+@media(hover:hover){.gallery-item:hover{translate:0 -3px;box-shadow:0 8px 22px #2d1e2214}}
+.motion-lite .glass-reveal{animation-duration:.32s}
+.motion-lite .top,.motion-lite .guide-header,.motion-lite dialog,.motion-lite #exportSetup::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.motion-lite .launch-demo,.motion-lite .gallery-item,.motion-lite .editing .panel{box-shadow:0 4px 15px #38231c13}
+@media(max-width:760px),(pointer:coarse){
+ body:not(.editing) .top,.editing .top,.guide-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fcf8f3f5}
+ .launch-demo,.gallery-item,.editing .panel{box-shadow:0 5px 16px #38231c14}
+ .glass-reveal{animation-duration:.36s}
+}
+@media(prefers-reduced-motion:reduce){.glass-reveal,.launch-copy{animation:none!important;opacity:1!important;translate:none!important}.site-scroll-line{display:none}}
