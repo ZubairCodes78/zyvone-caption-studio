@@ -37,6 +37,11 @@ Open the hosted editor, play the 8-second silent illustrative sample, switch its
 - User video export remains 1080 × 1920 and is independent of the landing-preview frame-rate limit. Local model downloading/transcription and real-time rendering still depend on hardware and connection speed.
 - Existing hosting security and deployment rules remain unchanged. The existing SEO pages and production canonicals are preserved.
 
+## Public analytics and caption timing controls
+- Optional GTM container GTM-MJLKVCQC is initialized on the confirmed public domain only, after visitors allow website analytics. The consent preference can be changed on the Privacy page. No automatic GA4 measurement ID or advertising tag is configured by the application; configure and review tags in GTM itself.
+- GTM uses an external first-party bootstrap with no inline script requirement. The necessary container script URL is allowlisted while retaining the existing security policy; additional tags may require separately reviewed endpoints. A clean page navigation is used when entering the private editor after accepting analytics, retaining only selected demo style/language, not user content.
+- Caption Start and End seconds are labeled and fully visible with millisecond precision; the horizontally scrolling timeline displays each cue's formatted start time. No changes to automatic recognition timings or export behavior.
+
 ## Production discovery (2026-12-31)
 - Canonical domain: https://captions-zyvone.site. Hostinger root builds default to production; use --preview explicitly for a temporary site. Source and Vercel previews remain noindex.
 - The production sitemap contains 18 canonical URLs. Entity IDs align with the agency, practical examples and Q&A are visible, and the agency case study links to the product.

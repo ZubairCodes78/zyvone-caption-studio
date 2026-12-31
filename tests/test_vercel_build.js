@@ -9,7 +9,7 @@ try{
  for(const r of routes){
   const h=read(r+'index.html');assert(h.includes('rel="canonical" href="https://captions.example.com/'+r+'"'));
   assert(h.includes('content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"'));
-  assert(h.includes('https://captions.example.com/social-card.png'));
+  assert(h.includes('https://captions.example.com/social-card.png'));assert(h.includes('/analytics.js?v=1'));
   assert(read('sitemap.xml').includes('<loc>https://captions.example.com/'+r+'</loc>'));
   assert.equal((h.match(/<h1(?:\s|>)/g)||[]).length,1);
   const title=h.match(/<title>(.*?)<\/title>/s)[1];assert(!titles.has(title));titles.add(title);
@@ -27,7 +27,7 @@ try{
  run({VERCEL_ENV:'production',VERCEL_PROJECT_PRODUCTION_URL:'some.vercel.app'});
  assert(read('index.html').includes('noindex,nofollow'));
  assert.throws(()=>run({VERCEL_ENV:'production',SITE_URL:'http://captions.example.com'}));
- assert(headers['Content-Security-Policy'].includes("script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"));
+ assert(headers['Content-Security-Policy'].includes("script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"));assert(headers['Content-Security-Policy'].includes('https://www.googletagmanager.com/gtm.js;'));assert(read('analytics.js').includes('GTM-MJLKVCQC'));
  assert(!/script-src[^;]*'unsafe-inline'/.test(headers['Content-Security-Policy']));assert(headers['Content-Security-Policy'].includes("frame-ancestors 'none'"));
  assert(headers['Strict-Transport-Security']);assert.equal(headers['X-Content-Type-Options'],'nosniff');assert.equal(conf.trailingSlash,true);
  console.log('18-page SEO and founder identity, canonical URLs, unique titles/H1s, JSON-LD graph, sitemap, 404/noindex safeguards and Vercel headers passed.');

@@ -17,6 +17,10 @@ const routes=[{slug:'',nav:'Home'},...pages];
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});cpSync(dist,out,{recursive:true});
 for(const p of routes){
  const file=path.join(out,p.slug,'index.html');let html=readFileSync(file,'utf8');
+ // Public analytics bootstrap is first-party and uses optional consent. It never loads on an editing document.
+ html=html.replace(/(<script defer src="(?:\/)?glass-motion\.js[^"]*"><\/script>)/,'<script defer src="/analytics.js?v=1"></script>$1');
+ html=html.replace(/theme\.css\?v=2\.6(?:\.1)?"/g,'theme.css?v=2.6.2"').replace(/app\.js\?v=2\.6(?:\.1)?"/g,'app.js?v=2.6.2"');
+
  if(origin){
  const home=origin+'/',url=home+(p.slug?p.slug+'/':''),image=origin+'/social-card.png',org='https://www.zyvone.site/#organization',site=home+'#website',person='https://www.zyvone.site/#zubair',app=home+'#app';
  html=html.replace('<!-- ZYVONE_SEO_URLS -->','<link rel="canonical" href="'+esc(url)+'"><meta property="og:url" content="'+esc(url)+'">');
