@@ -1000,7 +1000,7 @@ function setView(){
  }
  if(!editing&&(recording||transcribing)){location.hash='#editor';return}
  const wasEditing=!$('editorView').hidden;$('editorView').hidden=!editing;$('editorActions').hidden=!editing;$('landing').hidden=editing;$('openEditor').hidden=editing;document.body.classList.toggle('editing',editing);
- document.querySelectorAll('.site-nav a').forEach(a=>{if(!editing&&a.hash===(location.hash||'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});heroTick=null;
+ document.querySelectorAll('.chrome-nav a').forEach(a=>{if(!editing&&a.hash===(location.hash||'#home'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});heroTick=null;
  if(editing){galleryVideo.pause();if(hoverCard)stopGalleryPreview(hoverCard);pinnedCard=null;lastFrame='';if(!editorInitialized){editorInitialized=true;motionCards();propertyUI();if(!cues.length&&!sourceFile)sample();styleCards();detect()}ensureEditorFonts();scheduleEditor();if(!wasEditing||!viewInitialized){if(matchMedia('(max-width: 680px)').matches)editorTab('preview');window.scrollTo({top:0,behavior:'instant'});}}
  else{video.pause();if(editorRAF){cancelAnimationFrame(editorRAF);editorRAF=0;}paintGalleryStill();if(location.hash==='#templates')requestAnimationFrame(()=>$('templates').scrollIntoView({behavior:reducedMotion.matches?'instant':'smooth'}));else if(['#workflow','#features','#faq','#privacy'].includes(location.hash))location.replace({'#workflow':'/how-it-works/','#features':'/features/','#faq':'/help/','#privacy':'/privacy/'}[location.hash]);else if(wasEditing||location.hash==='#home')window.scrollTo({top:0,behavior:'instant'});}
  viewInitialized=true;syncGalleryLoop();
