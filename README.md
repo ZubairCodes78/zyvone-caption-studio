@@ -31,9 +31,14 @@ Open the hosted editor, play the 8-second silent illustrative sample, switch its
 - Responsive CSS, click/hover feedback, passive scroll-progress indicator, progressive one-time viewport entrances and reduced-motion support. No extra motion runtime dependencies.
 - Caption renderer, ASR, templates, placement, video format and export logic remain unchanged.
 
+## Production discovery (2026-12-31)
+- Canonical domain: https://captions-zyvone.site. Hostinger root builds default to production; use --preview explicitly for a temporary site. Source and Vercel previews remain noindex.
+- The production sitemap contains 18 canonical URLs. Entity IDs align with the agency, practical examples and Q&A are visible, and the agency case study links to the product.
+- Search Console/Bing verification and sitemap submission happen after redeploy; indexing is not guaranteed.
+
 ## Founder branding and discoverability
 - Name: Muhammad Zubair. Founder page and social profiles: LinkedIn, Instagram, YouTube, X and GitHub. The verified creator profile URLs are maintained in scripts/creator.mjs.
-- 16 independent pages with targeted language, platform, subtitle, editing and founder content. The Guide hub and related links connect the pages. A canonical production build includes publisher, author, software, profile and breadcrumb structured data.
+- 18 independent pages with targeted language, platform, subtitle, editing and founder content. The Guide hub and related links connect the pages. A canonical production build includes publisher, author, software, profile and breadcrumb structured data.
 - Noindex previews remain in place until a production SITE_URL is configured. No ranking guarantee.
 
 ## Final release UI and export
@@ -93,19 +98,19 @@ Twelve deliberately distinct premium caption systems based on general reference 
 76 reference templates with observed public names, font sizes, color, row layout, offsets, motion categories, and effects, reconstructed from public previews based on the user's stated permission. No private preset data or leaked assets were obtained. Original commercial font files have not been used; cards and editor identify substitutions. 52 original Studio templates remain available. Exact proprietary animation timings and unavailable commercial typefaces require the owner's licensed source, so this is a measured visual reconstruction, not a source-identical import.
 
 ## Deploy on Hostinger (v2.3.1)
-The static website is now also committed at the repository root, including index.html, assets, guide folders and .htaccess. For the dedicated Hostinger website, choose custom HTML/Git deployment from main to the document root. No Node or Python backend is required. Temporary builds use noindex until the confirmed custom domain is configured. See HOSTINGER-DEPLOY.md.
+The static website is now also committed at the repository root, including index.html, assets, guide folders and .htaccess. For the dedicated Hostinger website, choose custom HTML/Git deployment from main to the document root. No Node or Python backend is required. The root now uses production indexing for https://captions-zyvone.site; use --preview on temporary builds. See HOSTINGER-DEPLOY.md.
 
 ## Deploy on Vercel (v2.3)
 The website is a browser-local caption editor, with no hosted Python service or paid caption API required. Technical engine implementation is intentionally not displayed in the UI; the open-source speech engine and resource requests remain inspectable in browser developer tools. The included local Python package is optional and remains separate from Vercel hosting.
 
 1. Put this source in a private GitHub repository (including `dist/`, `scripts/`, `package.json` and `vercel.json`).
 2. Import that repository into your Vercel account. Use the **Other** framework preset. The configuration supplies the build command (`node scripts/build-vercel.mjs`) and output directory (`vercel-output`).
-3. Set `SITE_URL` to the final production origin, e.g. `https://captions.zyvone.site`, only after connecting that domain. Production indexing requires this explicit valid HTTPS origin; without it, the build remains noindex. For the proposed separate domain, use its origin instead.
-4. Deploy. Production generates canonical URLs, social previews, JSON-LD, a seven-page sitemap and robots.txt. Preview deployments and the default private testing source remain noindex. Use Vercel Deployment Protection for real access restrictions.
+3. Set `SITE_URL` to the final production origin, e.g. `https://captions-zyvone.site`, only after connecting that domain. Production indexing requires this explicit valid HTTPS origin; without it, the build remains noindex. For the proposed separate domain, use its origin instead.
+4. Deploy. Production generates canonical URLs, social previews, JSON-LD, an eighteen-page sitemap and robots.txt. Preview deployments and the default private testing source remain noindex. Use Vercel Deployment Protection for real access restrictions.
 5. Verify browser transcription on a real English/Hinglish clip, MP4/WebM export, mobile layout, and confirm the landing sample footage may be publicly viewed. Then submit the generated sitemap to Search Console.
 
 No server/API key or database is needed for this version. Browser model resources are downloaded on first use and cached where supported. Progress is an estimate anchored to observed download/processing stages, reaching 100% only when captions are actually ready. Account billing, subscriptions, public hosting access and custom DNS are separate launch decisions.
 
 
 ## SEO and security
-See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) for domain setup, seven real pages, AEO/GEO design, security hardening, actual verification, remaining launch gates and official references. Use `npm test` and `python -m unittest discover -s tests` to run checks; `npm run dev` starts a local-only header-aware preview. `npm run generate:guides` regenerates the six static guide pages after changes to their source.
+See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md) for domain setup, eighteen real pages, AEO/GEO design, security hardening, actual verification, remaining launch gates and official references. Use `npm test` and `python -m unittest discover -s tests` to run checks; `npm run dev` starts a local-only header-aware preview. `npm run generate:guides` regenerates the seventeen static pages after changes to their source.

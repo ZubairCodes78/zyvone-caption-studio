@@ -1,2 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /dist/
+Disallow: /scripts/
+Disallow: /tests/
+Disallow: /vercel-output/
+Disallow: /node_modules/
+Disallow: /.git/
+
+Sitemap: https://captions-zyvone.site/sitemap.xml

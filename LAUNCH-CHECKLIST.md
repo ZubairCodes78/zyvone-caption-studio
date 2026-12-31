@@ -1,16 +1,16 @@
-# ZYVONE Caption Studio 2.3 — Production launch checklist
+# ZYVONE Caption Studio 2.6 — Production launch checklist
 
-Release prepared 30 December 2026. This is a browser-local static application, not a hosted transcription API. The existing ChatGPT Site remains private for testing. The Vercel configuration is prepared, not connected to a Vercel account in this release.
+Production SEO configured 31 December 2026. This is a browser-local static application, not a hosted transcription API. The existing ChatGPT Site remains private for testing. The Vercel configuration is prepared, not connected to a Vercel account in this release.
 
 ## 1. Domain & DNS
 
-**Recommended**: `captions.zyvone.site` (subdomain of the existing ZYVONE brand). The separate hyphenated `captions-zyvone.site` is also compatible if that domain is already owned or acquired. Pick one canonical origin. Domain registration, availability, renewal price and ownership were not verified by this release.
+**Canonical domain**: https://captions-zyvone.site (confirmed by founder). The committed Hostinger root is the production build, while dist/ sources and Vercel previews remain noindex.
 
-1. Push this source to a private GitHub repository.
-2. In Vercel, import it as an **Other** framework project. Root: repository root. Build command: `node scripts/build-vercel.mjs`. Output directory: `vercel-output`. No install-time runtime dependencies, database, billing or API key required for the browser release.
-3. Add your selected custom domain to the Vercel project. At your domain's current DNS provider, add the exact DNS record shown by Vercel for that domain. Do not alter the root site's existing records or email MX entries for a subdomain launch.
-4. Verify domain status and TLS in Vercel. Set production environment variable `SITE_URL=https://captions.zyvone.site` (or your chosen final HTTPS origin). Redeploy production. No production indexing is enabled until both the environment is production and SITE_URL is valid.
-5. Configure any additional domains as redirects to the selected canonical host and avoid multiple competing hosts. Turn on Vercel Deployment Protection for private preview deployments.
+1. Redeploy the latest GitHub main branch to the dedicated Hostinger website root.
+2. Confirm the HTTPS site loads, including the sitemap and robots file. Configure HTTPS/non-www redirection at the host if necessary.
+3. If using Vercel instead, select Other framework, build command node scripts/build-vercel.mjs, output directory vercel-output, and set production SITE_URL=https://captions-zyvone.site. Previews remain noindex.
+4. Verify Search Console domain ownership with the exact DNS TXT record issued in your Google account. Submit /sitemap.xml and inspect priority URLs.
+5. Protect private staging sites with authentication. Noindex is not access control.
 
 ## 2. Technical SEO — implemented
 
@@ -32,15 +32,17 @@ Release prepared 30 December 2026. This is a browser-local static application, n
 | /video-captions-no-watermark/ | No added video watermark |
 | /caption-guides/ | Guide directory and internal linking |
 | /about/ | Founder and published personal profiles |
+| /how-it-works/ | Four-step caption workflow |
+| /features/ | Caption Studio capabilities |
 
 - Static HTML, unique page titles and descriptions, one H1 per indexable page, meaningful H2 sections, semantic landmarks, accessible navigation and cross-links.
 - Production canonical and Open Graph URLs, social image and Twitter metadata, Organization, WebSite, WebPage, SoftwareApplication Person, ProfilePage, CollectionPage, ItemList and BreadcrumbList JSON-LD. No synthetic ratings, review counts, testimonials or unsupported performance claims.
-- Production XML sitemap lists sixteen canonical URLs. robots.txt allows crawling. Custom 404 page is noindex; preview pages are noindex and have no sitemap. robots/noindex are not access controls; use actual deployment protection.
+- Production XML sitemap lists eighteen canonical URLs. robots.txt allows crawling. Custom 404 page is noindex; preview pages are noindex and have no sitemap. robots/noindex are not access controls; use actual deployment protection.
 - Existing animated gallery and editor stay intact. Guides load one bundled font and no application JavaScript. Responsive CSS, reduced-motion support, semantic headings, local font assets and cache rules are configured. Real-world Core Web Vitals have not been measured.
 
 ### Verify after deployment
 
-- Check all sixteen HTTPS URLs, sitemap.xml, robots.txt, and an unknown URL (HTTP 404 rather than soft 404).
+- Check all eighteen HTTPS URLs, sitemap.xml, robots.txt, and an unknown URL (HTTP 404 rather than soft 404).
 - Confirm production HTML contains the custom-domain canonical and indexing directive, and does not have X-Robots-Tag: noindex. Confirm generated/staging preview URLs are protected or noindex.
 - Add the chosen domain/property to Google Search Console and Bing Webmaster Tools. Use the actual DNS verification record provided by each service, then submit the deployed sitemap URL. Test the home page and guides in URL Inspection.
 - Run PageSpeed Insights on the public home page and the two language guides; monitor LCP, INP, CLS and mobile user experience. First-use model download size and processing are device/network dependent.

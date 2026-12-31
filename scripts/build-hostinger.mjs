@@ -5,8 +5,8 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const production=process.argv.includes('--production');
-const siteUrl=production?process.env.SITE_URL||'':'';
+const production=!process.argv.includes('--preview');
+const siteUrl=production?(process.env.SITE_URL||'https://captions-zyvone.site'):'';
 if(production&&!siteUrl)throw Error('Set SITE_URL to the final HTTPS origin before using --production.');
 execFileSync(process.execPath,[path.join(root,'scripts/build-vercel.mjs')],{
  cwd:root,env:{...process.env,SITE_URL:siteUrl,VERCEL_ENV:production?'production':'preview',VERCEL_PROJECT_PRODUCTION_URL:'',VERCEL_URL:''},stdio:'inherit'
@@ -50,4 +50,4 @@ ${production?'':'  Header always set X-Robots-Tag "noindex, nofollow"'}
 </IfModule>
 `;
 writeFileSync(path.join(root,'.htaccess'),htaccess);
-console.log('Hostinger root ready: index.html, public assets, guide folders, and .htaccess. '+(production?'Production SEO enabled.':'Temporary-domain noindex enabled.'));
+console.log('Hostinger root ready: index.html, public assets, guide folders, and .htaccess. '+(production?'Production SEO enabled: '+siteUrl+'.':'Temporary-domain noindex enabled.'));
