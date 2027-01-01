@@ -14,7 +14,7 @@ const glyphs={
  folder:'<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/>',
 };
 const icon=(name,cls='')=>'<svg class="chrome-icon '+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+glyphs[name]+'</svg>';
-const brand=(href,footer=false)=>'<a class="'+(footer?'chrome-footer-brand':'brand chrome-brand')+'" href="'+href+'" aria-label="ZYVONE Caption Studio home"><img class="brand-mark" src="/brand-mark.png?v=2.6" width="42" height="42" alt=""><span class="chrome-brand-text"><strong>ZYVONE<span class="chrome-brand-dot">.</span></strong><small>Caption Studio</small></span></a>';
+const brand=(href,footer=false)=>'<a class="'+(footer?'chrome-footer-brand':'brand chrome-brand')+'" href="'+href+'" aria-label="ZYVONE Caption Studio home"><img class="brand-mark" src="/brand-mark.png?v=2.6" width="42" height="42" alt="ZYVONE Caption Studio logo"><span class="chrome-brand-text"><strong>ZYVONE<span class="chrome-brand-dot">.</span></strong><small>Caption Studio</small></span></a>';
 const navLinks=[
  ['Home','/',''],['Templates','/#templates','templates'],['How it works','/how-it-works/','how-it-works'],['Features','/features/','features'],['Tools','/free-tools/','free-tools'],['Guides','/caption-guides/','caption-guides']
 ];

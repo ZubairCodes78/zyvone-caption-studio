@@ -13,6 +13,13 @@ try{
   assert(read('sitemap.xml').includes('<loc>https://captions.example.com/'+r+'</loc>'));
   assert.equal((h.match(/<h1(?:\s|>)/g)||[]).length,1);
   const title=h.match(/<title>(.*?)<\/title>/s)[1];assert(!titles.has(title));titles.add(title);
+  const visibleTitle=title.replace(/&(?:amp|quot|lt|gt|#39);/g,'x');
+  assert(visibleTitle.length<=55,'Long title: '+r+' ('+visibleTitle.length+' characters)');
+  for(const img of h.match(/<img\b[^>]*>/gi)||[]){
+   const alt=img.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+   assert(alt,'Missing image alt: '+r+' '+img);
+   assert((alt[1]??alt[2]).trim()||/aria-hidden="true"|role="presentation"/i.test(img),'Empty image alt without explicit decorative role: '+r+' '+img);
+  }
   const graph=JSON.parse(h.match(/<script type="application\/ld\+json" id="(?:product|page)-schema">(.*?)<\/script>/s)[1])['@graph'];
   assert(graph.some(x=>['WebPage','ProfilePage','CollectionPage'].includes(x['@type'])&&x.url==='https://captions.example.com/'+r));assert(graph.some(x=>x['@type']==='Organization'&&x['@id']==='https://www.zyvone.site/#organization'));assert(graph.some(x=>x['@type']==='Person'&&x.name==='Muhammad Zubair'&&x['@id']==='https://www.zyvone.site/#zubair'&&x.sameAs.includes('https://x.com/ZubairAttari37')&&x.sameAs.length===5));assert(h.includes('Muhammad Zubair'));
   if(r)assert(graph.some(x=>x['@type']==='BreadcrumbList'));else assert(graph.some(x=>x['@type']==='SoftwareApplication'&&x.offers.price==='0'&&x.subjectOf.url==='https://www.zyvone.site/work/caption-studio'));
@@ -31,5 +38,5 @@ try{
  assert(headers['Content-Security-Policy'].includes("script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"));assert(headers['Content-Security-Policy'].includes('https://www.googletagmanager.com/gtm.js;'));assert(read('analytics.js').includes('GTM-MJLKVCQC'));
  assert(!/script-src[^;]*'unsafe-inline'/.test(headers['Content-Security-Policy']));assert(headers['Content-Security-Policy'].includes("frame-ancestors 'none'"));
  assert(headers['Strict-Transport-Security']);assert.equal(headers['X-Content-Type-Options'],'nosniff');assert.equal(conf.trailingSlash,true);
- console.log('23-page SEO and founder identity, canonical URLs, unique titles/H1s, JSON-LD graph, sitemap, 404/noindex safeguards and Vercel headers passed.');
+ console.log('23-page SEO and founder identity, canonical URLs, concise unique titles/H1s, image alts, JSON-LD graph, sitemap, 404/noindex safeguards and Vercel headers passed.');
 }finally{fs.rmSync('vercel-output',{recursive:true,force:true});}
